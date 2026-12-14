@@ -3,12 +3,16 @@
 session_start();
 
 $action =
-$GET['action']
+$_GET['action']
 ?? 'login';
 
 $routes = [
 'login',
-'dashboard'
+'dashboard',
+'logout',
+'admin',
+'createUser',
+'users'
 ];
 
 if(
