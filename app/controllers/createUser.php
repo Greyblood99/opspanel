@@ -52,12 +52,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         !is_string($token) ||
         !hash_equals($_SESSION['csrf_create_user'], $token)
     ) {
+        Audit::log(
+            $_SESSION['user']['id'] ?? null,
+            'CREATION_UTILISATEUR_CSRF_INVALIDE',
+            'ECHEC'
+        );
         http_response_code(403);
         exit('Requête refusée : jeton CSRF invalide.');
     }
 
     $username = $_POST['username'] ?? '';
     $password = $_POST['password'] ?? '';
+    $cibleUser = is_string($username) ? substr(trim($username), 0, 100) : null;
 
     // Validation stricte du login
     if (
@@ -65,6 +71,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         !preg_match('/\A[a-z][a-z0-9_-]{2,31}\z/', $username)
     ) {
         $message = 'Nom utilisateur invalide.';
+        Audit::log(
+            $_SESSION['user']['id'] ?? null,
+            'CREATION_UTILISATEUR_LINUX',
+            'ECHEC',
+            $cibleUser
+        );
     }
 
     // Validation du mot de passe
@@ -75,6 +87,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         strpbrk($password, "\r\n\0") !== false
     ) {
         $message = 'Mot de passe invalide.';
+        Audit::log(
+            $_SESSION['user']['id'] ?? null,
+            'CREATION_UTILISATEUR_LINUX',
+            'ECHEC',
+            $cibleUser
+        );
     }
 
     else {
@@ -121,9 +139,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         // Journalisation
         Audit::log(
-            $_SESSION['user']['id'],
+            $_SESSION['user']['id'] ?? null,
             'CREATION_UTILISATEUR_LINUX',
-            $success ? 'SUCCES' : 'ECHEC'
+            $success ? 'SUCCES' : 'ECHEC',
+            $cibleUser
         );
     }
 
