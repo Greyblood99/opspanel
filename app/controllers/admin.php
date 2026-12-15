@@ -1,19 +1,18 @@
 <?php
 
-require_once __DIR__.'/../services/Auth.php';
+$actif = Auth::adminModeActive();
+?>
 
-Auth::requireRole(3);
+<h1>Espace Administrateur</h1>
 
-echo "<h1>Espace Administrateur</h1>";
-echo "<p>Accès autorisé.</p>";
-echo '<p>
-<a href="index.php?action=createUser">
-Créer utilisateur Linux
-</a>
-</p>';
+<?php if ($actif): ?>
+    <p>Mode administrateur actif : encore <?= (int) Auth::adminModeRemaining() ?> secondes.</p>
+<?php else: ?>
+    <p>Mode administrateur inactif.
+       <a href="index.php?action=adminMode">L'activer</a></p>
+<?php endif; ?>
 
-echo '<p>
-<a href="index.php?action=users">
-Liste utilisateurs Linux
-</a>
-</p>';
+<p><a href="index.php?action=createUser">Créer utilisateur Linux</a></p>
+<p><a href="index.php?action=users">Liste utilisateurs Linux</a></p>
+<p><a href="index.php?action=dashboard">Tableau de bord</a></p>
+<p><a href="index.php?action=logout">Déconnexion</a></p>

@@ -21,6 +21,7 @@ $routes = [
     'admin'      => ['file' => 'admin.php',      'min' => 3],
     'createUser' => ['file' => 'createUser.php', 'min' => 2],
     'users'      => ['file' => 'users.php',      'min' => 3],
+    'adminMode'  => ['file' => 'adminMode.php',  'min' => 3],
 ];
 
 $action = $_GET['action'] ?? 'login';
