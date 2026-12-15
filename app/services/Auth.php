@@ -1,21 +1,23 @@
 <?php
 
+require_once __DIR__ . '/Audit.php';
+
 class Auth
 {
-    public static function requireRole(int|array $allowedRoles): void
+    public static function requireRole(int $min): void
     {
         if (empty($_SESSION['user']) || !is_array($_SESSION['user'])) {
             header('Location: index.php?action=login');
             exit;
         }
 
-        $allowed = is_array($allowedRoles)
-            ? array_map('intval', $allowedRoles)
-            : [(int) $allowedRoles];
-
-        $userRole = (int) ($_SESSION['user']['role_id'] ?? 0);
-
-        if (!in_array($userRole, $allowed, true)) {
+        if ((int) ($_SESSION['user']['role_id'] ?? 0) < $min) {
+            Audit::log(
+                (int) $_SESSION['user']['id'],
+                'ACCES_REFUSE',
+                'ECHEC',
+                is_string($_GET['action'] ?? null) ? $_GET['action'] : null
+            );
             http_response_code(403);
             exit('Accès interdit');
         }

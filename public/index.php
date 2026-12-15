@@ -1,31 +1,43 @@
 <?php
 
+ini_set('session.use_strict_mode', '1');
+session_set_cookie_params([
+    'lifetime' => 0,
+    'path'     => '/',
+    'httponly' => true,
+    'samesite' => 'Strict',
+    'secure'   => !empty($_SERVER['HTTPS']),
+]);
 session_start();
 
-$action =
-$_GET['action']
-?? 'login';
+require_once __DIR__ . '/../app/services/Auth.php';
+require_once __DIR__ . '/../app/services/Audit.php';
 
+// Table de routes : action => fichier + rôle minimal (null = public)
 $routes = [
-'login',
-'dashboard',
-'logout',
-'admin',
-'createUser',
-'users'
+    'login'      => ['file' => 'login.php',      'min' => null],
+    'logout'     => ['file' => 'logout.php',     'min' => 1],
+    'dashboard'  => ['file' => 'dashboard.php',  'min' => 2],
+    'admin'      => ['file' => 'admin.php',      'min' => 3],
+    'createUser' => ['file' => 'createUser.php', 'min' => 2],
+    'users'      => ['file' => 'users.php',      'min' => 3],
 ];
 
-if(
-!in_array(
-$action,
-$routes
-)
-){
-	die(
-	'Route interdite'
-	);
+$action = $_GET['action'] ?? 'login';
+
+if (!is_string($action) || !isset($routes[$action])) {
+    Audit::log(
+        $_SESSION['user']['id'] ?? null,
+        'ROUTE_INCONNUE',
+        'ECHEC',
+        is_string($action) ? $action : null
+    );
+    http_response_code(404);
+    exit('Page introuvable');
 }
 
-require
-__DIR__.'/../app/controllers/'.$action.
-'.php';
+if ($routes[$action]['min'] !== null) {
+    Auth::requireRole($routes[$action]['min']);
+}
+
+require __DIR__ . '/../app/controllers/' . $routes[$action]['file'];
