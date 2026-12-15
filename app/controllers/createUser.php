@@ -2,6 +2,7 @@
 
 require_once __DIR__ . '/../services/Audit.php';
 require_once __DIR__ . '/../services/Privileged.php';
+require_once __DIR__ . '/../services/Groups.php';
 
 $message = '';
 $success = false;
@@ -28,7 +29,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!is_string($username) || !preg_match('/\A[a-z][a-z0-9_-]{2,31}\z/', $username)) {
         $message = 'Nom utilisateur invalide.';
         Audit::log($uid, 'CREATION_UTILISATEUR_LINUX', 'ECHEC', $cible);
-    } elseif (!is_string($groupe) || !in_array($groupe, Privileged::GROUPES, true)) {
+    } elseif (!is_string($groupe) || !in_array($groupe, Groups::liste(), true)) {
         $message = 'Groupe invalide.';
         Audit::log($uid, 'CREATION_UTILISATEUR_LINUX', 'ECHEC', $cible);
     } elseif (
@@ -79,7 +80,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     <label>Groupe :</label>
     <select name="groupe" required>
-        <?php foreach (Privileged::GROUPES as $g): ?>
+        <?php foreach (Groups::liste() as $g): ?>
             <option value="<?= htmlspecialchars($g, ENT_QUOTES, 'UTF-8') ?>">
                 <?= htmlspecialchars($g, ENT_QUOTES, 'UTF-8') ?>
             </option>

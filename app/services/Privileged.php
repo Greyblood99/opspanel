@@ -5,10 +5,12 @@ class Privileged
     // Liste blanche des actions : nom => chemin du script (RG02)
     private const ACTIONS = [
         'create_user' => '/opt/opspanel/create_user.sh',
+        'create_group' => '/opt/opspanel/create_group.sh',
+        'add_to_group' => '/opt/opspanel/add_to_group.sh',
         'delete_user' => '/opt/opspanel/delete_user.sh',
+        'reset_password' => '/opt/opspanel/reset_password.sh',
     ];
 
-    public const GROUPES = ['compta', 'support'];
 
     /**
      * Lance un script d'encadrement via sudo, sans shell.

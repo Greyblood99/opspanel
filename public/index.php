@@ -21,8 +21,11 @@ $routes = [
     'admin'      => ['file' => 'admin.php',      'min' => 3],
     'createUser' => ['file' => 'createUser.php', 'min' => 2],
     'users'      => ['file' => 'users.php',      'min' => 3],
+    'createGroup' => ['file' => 'createGroup.php', 'min' => 3],
+    'addToGroup' => ['file' => 'addToGroup.php', 'min' => 2],
     'adminMode'  => ['file' => 'adminMode.php',  'min' => 3],
     'deleteUser' => ['file' => 'deleteUser.php', 'min' => 3],
+    'resetPassword' => ['file' => 'resetPassword.php', 'min' => 2],
 ];
 
 $action = $_GET['action'] ?? 'login';
