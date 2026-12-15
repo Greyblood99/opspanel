@@ -5,6 +5,7 @@ class Privileged
     // Liste blanche des actions : nom => chemin du script (RG02)
     private const ACTIONS = [
         'create_user' => '/opt/opspanel/create_user.sh',
+        'delete_user' => '/opt/opspanel/delete_user.sh',
     ];
 
     public const GROUPES = ['compta', 'support'];
