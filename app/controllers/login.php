@@ -46,7 +46,8 @@ if (
                 $resolvedLogin
             );
 
-            header('Location: index.php?action=dashboard');
+            $dest = ((int) $user['role_id'] === 1) ? 'files' : 'dashboard';
+            header('Location: index.php?action=' . $dest);
             exit;
         }
     }

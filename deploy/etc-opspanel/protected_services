@@ -1,0 +1,11 @@
+# Services / processus protégés contre l'arrêt depuis OpsPanel
+paie
+paie-server
+delphi
+mariadb
+mariadbd
+mysqld
+apache2
+sshd
+rsyslogd
+systemd

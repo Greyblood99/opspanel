@@ -28,6 +28,10 @@ $routes = [
     'adminMode'  => ['file' => 'adminMode.php',  'min' => 3],
     'deleteUser' => ['file' => 'deleteUser.php', 'min' => 3],
     'resetPassword' => ['file' => 'resetPassword.php', 'min' => 2],
+    'killProcess' => ['file' => 'killProcess.php', 'min' => 3],
+    'files' => ['file' => 'files.php', 'min' => 1],
+    'terminal' => ['file' => 'terminal.php', 'min' => 2],
+    'changePassword' => ['file' => 'changePassword.php', 'min' => 1],
 ];
 
 $action = $_GET['action'] ?? 'login';

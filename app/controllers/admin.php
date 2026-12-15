@@ -19,6 +19,9 @@ $actif = Auth::adminModeActive();
 <p><a href="index.php?action=addToGroup">Ajouter à un groupe (secondaire)</a></p>
 <p><a href="index.php?action=setPrimaryGroup">Changer le groupe principal (mode admin)</a></p>
 <p><a href="index.php?action=users">Liste utilisateurs Linux</a></p>
+<p><a href="index.php?action=killProcess">Arrêter un processus (mode admin)</a></p>
 <p><a href="index.php?action=auditLogs">Consulter le journal d'audit</a></p>
+<p><a href="index.php?action=files">Gestionnaire de fichiers</a></p>
+<p><a href="index.php?action=terminal">Invite de commande</a></p>
 <p><a href="index.php?action=dashboard">Tableau de bord</a></p>
 <p><a href="index.php?action=logout">Déconnexion</a></p>

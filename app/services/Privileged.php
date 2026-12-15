@@ -10,6 +10,10 @@ class Privileged
         'delete_user' => '/opt/opspanel/delete_user.sh',
         'reset_password' => '/opt/opspanel/reset_password.sh',
         'set_primary_group' => '/opt/opspanel/set_primary_group.sh',
+        'kill_process' => '/opt/opspanel/kill_process.sh',
+        'auth_linux' => '/opt/opspanel/auth_linux.sh',
+        'fs_action' => '/opt/opspanel/fs_action.sh',
+        'exec_user' => '/opt/opspanel/exec_user.sh',
     ];
 
 

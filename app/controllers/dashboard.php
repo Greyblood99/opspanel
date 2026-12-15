@@ -74,12 +74,45 @@ foreach (array_slice($psLines, 0, 20) as $line) {
     }
 }
 
+$autoRefresh = ($_GET['auto'] ?? '1') !== '0';
+$isAdmin = ((int) ($user['role_id'] ?? 0)) === 3;
 $h = static fn(mixed $v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
 ?>
-<p><a href="index.php?action=admin">Administration</a> | <a href="index.php?action=logout">Déconnexion</a></p>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Tableau de bord — OpsPanel</title>
+    <?php if ($autoRefresh): ?>
+        <meta http-equiv="refresh" content="15">
+    <?php endif; ?>
+</head>
+<body>
+<p>
+    <?php if ($isAdmin): ?>
+        <a href="index.php?action=admin">Administration</a> |
+    <?php else: ?>
+        <a href="index.php?action=createUser">Créer un utilisateur</a> |
+        <a href="index.php?action=resetPassword">Réinitialiser un mot de passe</a> |
+        <a href="index.php?action=addToGroup">Ajouter à un groupe</a> |
+    <?php endif; ?>
+    <a href="index.php?action=files">Gestionnaire de fichiers</a> |
+    <a href="index.php?action=terminal">Invite de commande</a> |
+    <a href="index.php?action=logout">Déconnexion</a>
+</p>
 
 <h1>Tableau de bord système — <?= $h(gethostname()) ?></h1>
-<p><small>Relevé du <?= $h($releveAt) ?> (utilisateur : <?= $h($user['login']) ?>)</small></p>
+<p>
+    <small>Relevé du <?= $h($releveAt) ?> (utilisateur : <?= $h($user['login']) ?>)</small>
+    —
+    <a href="index.php?action=dashboard<?= $autoRefresh ? '' : '&auto=0' ?>">Actualiser</a>
+    |
+    <?php if ($autoRefresh): ?>
+        <span>Rafraîchissement auto : 15 s (<a href="index.php?action=dashboard&auto=0">Mettre en pause</a>)</span>
+    <?php else: ?>
+        <span>Rafraîchissement auto en pause (<a href="index.php?action=dashboard">Activer 15 s</a>)</span>
+    <?php endif; ?>
+</p>
 
 <h2>Charge et disponibilité</h2>
 <ul>
@@ -143,6 +176,9 @@ $h = static fn(mixed $v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'U
             <th>% CPU</th>
             <th>% MÉM</th>
             <th>Commande</th>
+            <?php if ($isAdmin): ?>
+                <th>Action</th>
+            <?php endif; ?>
         </tr>
     </thead>
     <tbody>
@@ -153,7 +189,21 @@ $h = static fn(mixed $v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'U
             <td><?= $h($pr['cpu']) ?></td>
             <td><?= $h($pr['mem']) ?></td>
             <td><code><?= $h($pr['comm']) ?></code></td>
+            <?php if ($isAdmin): ?>
+                <td><a href="index.php?action=killProcess&pid=<?= $h($pr['pid']) ?>">Arrêter</a></td>
+            <?php endif; ?>
         </tr>
     <?php endforeach; ?>
     </tbody>
 </table>
+
+<?php if ($isAdmin): ?>
+    <h3>Arrêter un processus par PID (mode administrateur)</h3>
+    <form method="GET" action="index.php">
+        <input type="hidden" name="action" value="killProcess">
+        <label>PID : <input type="number" name="pid" min="2" step="1" required></label>
+        <button type="submit">Inspecter / Arrêter</button>
+    </form>
+<?php endif; ?>
+</body>
+</html>

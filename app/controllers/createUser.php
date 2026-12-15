@@ -99,4 +99,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <p><?= htmlspecialchars($message, ENT_QUOTES, 'UTF-8') ?></p>
 <?php endif; ?>
 
-<p><a href="index.php?action=admin">Retour à l'administration</a></p>
+<p>
+    <a href="index.php?action=dashboard">Retour au tableau de bord</a>
+    <?php if ((int) ($_SESSION['user']['role_id'] ?? 0) === 3): ?>
+        | <a href="index.php?action=admin">Administration</a>
+    <?php endif; ?>
+</p>
