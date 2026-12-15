@@ -9,6 +9,7 @@ class Privileged
         'add_to_group' => '/opt/opspanel/add_to_group.sh',
         'delete_user' => '/opt/opspanel/delete_user.sh',
         'reset_password' => '/opt/opspanel/reset_password.sh',
+        'set_primary_group' => '/opt/opspanel/set_primary_group.sh',
     ];
 
 
