@@ -31,5 +31,13 @@ done
 install -o root -g root -m 0440 "$REPO_DIR/deploy/sudoers/opspanel" /etc/sudoers.d/opspanel
 visudo -cf /etc/sudoers.d/opspanel
 
+# 4. Override systemd Apache pour la lecture de /proc (F3)
+if command -v systemctl >/dev/null 2>&1; then
+    install -d -o root -g root -m 0755 /etc/systemd/system/apache2.service.d
+    install -o root -g root -m 0644 "$REPO_DIR/deploy/systemd/apache2-opspanel.conf" /etc/systemd/system/apache2.service.d/opspanel.conf
+    systemctl daemon-reload
+    systemctl restart apache2
+fi
+
 echo "Installation système terminée."
 echo "Vérifier ensuite : base MariaDB (sql/schema.sql, roles.sql, droits.sql), config/database.php et VirtualHost Apache."

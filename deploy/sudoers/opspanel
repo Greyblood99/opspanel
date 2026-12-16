@@ -1,9 +1,6 @@
 # Configuration sudo nominative pour OpsPanel (/etc/sudoers.d/opspanel, mode 0440)
 # www-data ne peut exécuter QUE ces scripts d'encadrement possédés par root (RG01, RG02)
 
-Defaults:www-data !requiretty
-Defaults:www-data env_reset
-
 www-data ALL=(root) NOPASSWD: /opt/opspanel/create_user.sh
 www-data ALL=(root) NOPASSWD: /opt/opspanel/reset_password.sh
 www-data ALL=(root) NOPASSWD: /opt/opspanel/delete_user.sh
