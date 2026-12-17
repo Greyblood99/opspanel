@@ -59,36 +59,52 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $_SESSION['csrf_primary_group'] = bin2hex(random_bytes(32));
 }
+
+$pageTitle = 'Changer le groupe principal';
+require __DIR__ . '/../views/partials/header.php';
 ?>
 
-<h1>Changer le groupe principal d'un utilisateur</h1>
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="ops-card border-warning p-4">
+            <span class="badge text-bg-warning text-dark mb-2">Action sensible · Mode admin actif</span>
+            <h1 class="h4 fw-bold mb-1">Changer le groupe principal d'un utilisateur</h1>
+            <p class="text-secondary small mb-4">Modifie le groupe principal Linux et vérifie le résultat après exécution.</p>
 
-<p>Action sensible : nécessite le mode administrateur actif.</p>
+            <?php if ($message !== ''): ?>
+                <div class="alert <?= $success ? 'alert-success' : 'alert-danger' ?>" role="alert">
+                    <?= htmlspecialchars($message, ENT_QUOTES, 'UTF-8') ?>
+                </div>
+            <?php endif; ?>
 
-<form method="POST">
-    <input type="hidden" name="csrf_token"
-           value="<?= htmlspecialchars($_SESSION['csrf_primary_group'], ENT_QUOTES, 'UTF-8') ?>">
+            <form method="POST">
+                <input type="hidden" name="csrf_token"
+                       value="<?= htmlspecialchars($_SESSION['csrf_primary_group'], ENT_QUOTES, 'UTF-8') ?>">
 
-    <label>Login Linux :</label>
-    <input type="text" name="login" minlength="3" maxlength="32"
-           pattern="[a-z][a-z0-9_-]{2,31}" required>
-    <br><br>
+                <div class="mb-3">
+                    <label for="spg-login" class="form-label fw-medium">Login Linux</label>
+                    <input id="spg-login" type="text" name="login" class="form-control ops-mono" minlength="3" maxlength="32"
+                           pattern="[a-z][a-z0-9_-]{2,31}" required>
+                </div>
 
-    <label>Nouveau groupe principal :</label>
-    <select name="groupe" required>
-        <?php foreach (Groups::liste() as $g): ?>
-            <option value="<?= htmlspecialchars($g, ENT_QUOTES, 'UTF-8') ?>">
-                <?= htmlspecialchars($g, ENT_QUOTES, 'UTF-8') ?>
-            </option>
-        <?php endforeach; ?>
-    </select>
-    <br><br>
+                <div class="mb-4">
+                    <label for="spg-groupe" class="form-label fw-medium">Nouveau groupe principal</label>
+                    <select id="spg-groupe" name="groupe" class="form-select" required>
+                        <?php foreach (Groups::liste() as $g): ?>
+                            <option value="<?= htmlspecialchars($g, ENT_QUOTES, 'UTF-8') ?>">
+                                <?= htmlspecialchars($g, ENT_QUOTES, 'UTF-8') ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
 
-    <button type="submit">Changer le groupe principal</button>
-</form>
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="submit" class="btn btn-warning fw-semibold">Changer le groupe principal</button>
+                    <a href="index.php?action=admin" class="btn btn-outline-secondary">Retour à l'administration</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
 
-<?php if ($message !== ''): ?>
-    <p><?= htmlspecialchars($message, ENT_QUOTES, 'UTF-8') ?></p>
-<?php endif; ?>
-
-<p><a href="index.php?action=admin">Retour à l'administration</a></p>
+<?php require __DIR__ . '/../views/partials/footer.php'; ?>

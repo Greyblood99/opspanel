@@ -49,31 +49,59 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $_SESSION['csrf_create_group'] = bin2hex(random_bytes(32));
 }
+
+$pageTitle = 'Créer un groupe Linux';
+require __DIR__ . '/../views/partials/header.php';
 ?>
 
-<h1>Créer un groupe Linux</h1>
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="ops-card p-4 h-100">
+            <h1 class="h4 fw-bold mb-1">Créer un groupe Linux</h1>
+            <p class="text-secondary small mb-4">Crée le groupe sur le système et l'ajoute à la liste blanche <code class="ops-mono">groups.allowed</code>.</p>
 
-<form method="POST">
-    <input type="hidden" name="csrf_token"
-           value="<?= htmlspecialchars($_SESSION['csrf_create_group'], ENT_QUOTES, 'UTF-8') ?>">
+            <?php if ($message !== ''): ?>
+                <div class="alert <?= $success ? 'alert-success' : 'alert-danger' ?>" role="alert">
+                    <?= htmlspecialchars($message, ENT_QUOTES, 'UTF-8') ?>
+                </div>
+            <?php endif; ?>
 
-    <label>Nom du groupe :</label>
-    <input type="text" name="groupe" minlength="3" maxlength="32"
-           pattern="[a-z][a-z0-9_-]{2,31}" required>
-    <br><br>
+            <form method="POST">
+                <input type="hidden" name="csrf_token"
+                       value="<?= htmlspecialchars($_SESSION['csrf_create_group'], ENT_QUOTES, 'UTF-8') ?>">
 
-    <button type="submit">Créer le groupe</button>
-</form>
+                <div class="mb-4">
+                    <label for="cg-groupe" class="form-label fw-medium">Nom du groupe</label>
+                    <input id="cg-groupe" type="text" name="groupe" class="form-control ops-mono" minlength="3" maxlength="32"
+                           pattern="[a-z][a-z0-9_-]{2,31}" placeholder="ex: comptabilite" required>
+                    <div class="form-text">3 à 32 caractères : minuscules, chiffres, <code>-</code> et <code>_</code>.</div>
+                </div>
 
-<?php if ($message !== ''): ?>
-    <p><?= htmlspecialchars($message, ENT_QUOTES, 'UTF-8') ?></p>
-<?php endif; ?>
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="submit" class="btn btn-primary">Créer le groupe</button>
+                    <a href="index.php?action=admin" class="btn btn-outline-secondary">Retour à l'administration</a>
+                </div>
+            </form>
+        </div>
+    </div>
 
-<h2>Groupes gérés par OpsPanel</h2>
-<ul>
-<?php foreach (Groups::liste() as $g): ?>
-    <li><?= htmlspecialchars($g, ENT_QUOTES, 'UTF-8') ?></li>
-<?php endforeach; ?>
-</ul>
+    <div class="col-lg-6">
+        <div class="ops-card p-4 h-100">
+            <h2 class="h5 fw-semibold mb-3">Groupes gérés par OpsPanel</h2>
+            <?php $allowedGroups = Groups::liste(); ?>
+            <?php if ($allowedGroups === []): ?>
+                <p class="text-secondary mb-0">Aucun groupe enregistré dans la liste blanche.</p>
+            <?php else: ?>
+                <div class="d-flex flex-wrap gap-2">
+                    <?php foreach ($allowedGroups as $g): ?>
+                        <span class="badge text-bg-light border text-dark fs-6 fw-normal ops-mono py-2 px-3">
+                            <?= htmlspecialchars($g, ENT_QUOTES, 'UTF-8') ?>
+                        </span>
+                    <?php endforeach; ?>
+                </div>
+            <?php endif; ?>
+        </div>
+    </div>
+</div>
 
-<p><a href="index.php?action=admin">Retour à l'administration</a></p>
+<?php require __DIR__ . '/../views/partials/footer.php'; ?>

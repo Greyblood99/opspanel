@@ -122,85 +122,98 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $linuxUser = $_SESSION['linux_user'] ?? '';
 $cwd = $_SESSION['terminal_cwd'] ?? '';
 $h = static fn(mixed $v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
+$prefillLinuxUser = LinuxSession::getHumanAccount($opspanelLogin) !== null ? $opspanelLogin : '';
+$pageTitle = 'Invite de commande';
+require __DIR__ . '/../views/partials/header.php';
 ?>
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <title>Invite de commande — OpsPanel</title>
-</head>
-<body>
-<p>
-    <a href="index.php?action=dashboard">Tableau de bord</a> |
-    <a href="index.php?action=files">Gestionnaire de fichiers</a> |
-    <?php if ($roleId === 3): ?>
-        <a href="index.php?action=admin">Administration</a> |
-    <?php endif; ?>
-    <a href="index.php?action=logout">Déconnexion</a>
-</p>
 
-<h1>Invite de commande Linux (F5)</h1>
+<div class="mb-3">
+    <h1 class="h3 fw-bold mb-1">Invite de commande Linux (F5)</h1>
+    <p class="text-secondary small mb-0">Exécution non interactive sous l'identité du compte Linux connecté, sans privilèges (le noyau décide).</p>
+</div>
 
-<p style="border:1px solid #b00020;padding:8px;background:#fff5f5;">
+<div class="alert alert-warning mb-4" role="alert">
     <strong>Avertissement sécurité :</strong> Ne saisissez jamais de mot de passe, jeton ou secret en argument d'une commande
     (toute commande est journalisée avec filtrage automatique des motifs sensibles).
-    Les commandes s'exécutent sans aucun privilège sous l'identité du compte Linux connecté ; c'est le noyau qui autorise ou refuse.
-</p>
+</div>
 
 <?php if ($message !== ''): ?>
-    <p style="font-weight:bold;color:<?= $success ? '#1b5e20' : '#b00020' ?>;">
+    <div class="alert <?= $success ? 'alert-success' : 'alert-danger' ?>" role="alert">
         <?= $h($message) ?>
-    </p>
+    </div>
 <?php endif; ?>
 
 <?php if (!is_string($linuxUser) || $linuxUser === ''): ?>
-    <h2>Authentification au compte Linux</h2>
-    <form method="POST" action="index.php?action=terminal">
-        <input type="hidden" name="csrf_token" value="<?= $h($_SESSION['csrf_terminal']) ?>">
-        <input type="hidden" name="op" value="linux_login">
-        <label>Compte Linux :
-            <input type="text" name="linux_user" value="<?= $h($opspanelLogin) ?>" pattern="[a-z][a-z0-9_-]{2,31}" required>
-        </label>
-        <br><br>
-        <label>Mot de passe Linux :
-            <input type="password" name="linux_password" required>
-        </label>
-        <br><br>
-        <button type="submit">Ouvrir la session Linux</button>
-    </form>
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-5">
+            <div class="ops-card p-4">
+                <h2 class="h5 fw-bold mb-3">Authentification au compte Linux</h2>
+                <form method="POST" action="index.php?action=terminal">
+                    <input type="hidden" name="csrf_token" value="<?= $h($_SESSION['csrf_terminal']) ?>">
+                    <input type="hidden" name="op" value="linux_login">
+                    <div class="mb-3">
+                        <label for="t-linux-user" class="form-label fw-medium">Compte Linux</label>
+                        <input id="t-linux-user" type="text" name="linux_user" class="form-control ops-mono" value="<?= $h($prefillLinuxUser) ?>" placeholder="ex: jeremie" pattern="[a-z][a-z0-9_-]{2,31}" required>
+                    </div>
+                    <div class="mb-4">
+                        <label for="t-linux-pw" class="form-label fw-medium">Mot de passe Linux</label>
+                        <input id="t-linux-pw" type="password" name="linux_password" class="form-control" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Ouvrir la session Linux</button>
+                </form>
+            </div>
+        </div>
+    </div>
 <?php else: ?>
-    <p>
-        Compte Linux : <strong><?= $h($linuxUser) ?></strong>
-        | Dossier courant : <code><?= $h($cwd) ?></code>
-        <form method="POST" action="index.php?action=terminal" style="display:inline;margin-left:10px;">
+    <div class="ops-card p-3 mb-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <span class="badge text-bg-success">Compte Linux : <span class="ops-mono"><?= $h($linuxUser) ?></span></span>
+            <span class="badge text-bg-light border text-dark">Dossier courant : <code class="ops-mono"><?= $h($cwd) ?></code></span>
+        </div>
+        <form method="POST" action="index.php?action=terminal" class="d-inline">
             <input type="hidden" name="csrf_token" value="<?= $h($_SESSION['csrf_terminal']) ?>">
             <input type="hidden" name="op" value="linux_logout">
-            <button type="submit">Fermer session Linux</button>
+            <button type="submit" class="btn btn-sm btn-outline-secondary">Fermer session Linux</button>
         </form>
-    </p>
+    </div>
 
-    <form method="POST" action="index.php?action=terminal">
-        <input type="hidden" name="csrf_token" value="<?= $h($_SESSION['csrf_terminal']) ?>">
-        <input type="hidden" name="op" value="exec">
-        <label for="cmd"><strong>Commande (transmise par stdin, non interactive, timeout 10 s) :</strong></label><br>
-        <input id="cmd" type="text" name="command" value="<?= $h($lastCommand) ?>" size="85" autofocus required placeholder="ex: id ; pwd ; ls -la">
-        <button type="submit">Exécuter</button>
-    </form>
+    <div class="ops-card p-4 mb-4">
+        <form method="POST" action="index.php?action=terminal">
+            <input type="hidden" name="csrf_token" value="<?= $h($_SESSION['csrf_terminal']) ?>">
+            <input type="hidden" name="op" value="exec">
+            <label for="cmd" class="form-label fw-semibold">Commande (transmise par <code class="ops-mono">stdin</code>, timeout 10 s)</label>
+            <div class="input-group">
+                <span class="input-group-text ops-mono bg-dark text-light border-dark">$</span>
+                <input id="cmd" type="text" name="command" value="<?= $h($lastCommand) ?>" class="form-control ops-mono" autofocus required placeholder="ex: id ; pwd ; ls -la">
+                <button type="submit" class="btn btn-primary fw-semibold">Exécuter</button>
+            </div>
+        </form>
+    </div>
 
     <?php if ($result !== null): ?>
-        <h2>Résultat (code de retour : <code><?= (int) $result['code'] ?></code>)</h2>
-        <?php if (!empty($result['truncated'])): ?>
-            <p style="color:#b00020;"><strong>Attention :</strong> sortie tronquée au-delà de 32 Kio.</p>
-        <?php endif; ?>
+        <div class="ops-card p-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <h2 class="h5 fw-semibold mb-0">Résultat d'exécution</h2>
+                <span class="badge <?= (int) $result['code'] === 0 ? 'text-bg-success' : 'text-bg-danger' ?>">
+                    Code de retour : <?= (int) $result['code'] ?>
+                </span>
+            </div>
 
-        <h3>Sortie standard (stdout)</h3>
-        <pre style="background:#f4f4f4;padding:10px;border:1px solid #ccc;"><?= $h($result['stdout'] !== '' ? $result['stdout'] : '(vide)') ?></pre>
+            <?php if (!empty($result['truncated'])): ?>
+                <div class="alert alert-warning py-2 small" role="alert">
+                    <strong>Attention :</strong> sortie tronquée au-delà de 32 Kio.
+                </div>
+            <?php endif; ?>
 
-        <?php if ($result['stderr'] !== ''): ?>
-            <h3>Sortie d'erreur (stderr)</h3>
-            <pre style="background:#fff0f0;padding:10px;border:1px solid #d99;"><?= $h($result['stderr']) ?></pre>
-        <?php endif; ?>
+            <h3 class="h6 fw-semibold text-secondary mb-2">Sortie standard (<code class="ops-mono">stdout</code>)</h3>
+            <pre class="ops-terminal-out mb-3"><?= $h($result['stdout'] !== '' ? $result['stdout'] : '(vide)') ?></pre>
+
+            <?php if ($result['stderr'] !== ''): ?>
+                <h3 class="h6 fw-semibold text-danger mb-2">Sortie d'erreur (<code class="ops-mono">stderr</code>)</h3>
+                <pre class="ops-terminal-err mb-0"><?= $h($result['stderr']) ?></pre>
+            <?php endif; ?>
+        </div>
     <?php endif; ?>
 <?php endif; ?>
-</body>
-</html>
+
+<?php require __DIR__ . '/../views/partials/footer.php'; ?>

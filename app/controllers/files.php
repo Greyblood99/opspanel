@@ -274,240 +274,280 @@ $h = static fn(mixed $v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'U
 $buildUrl = static function (array $params): string {
     return 'index.php?' . http_build_query(array_merge(['action' => 'files'], $params));
 };
+$prefillLinuxUser = ($roleId === 1 || LinuxSession::getHumanAccount($opspanelLogin) !== null) ? $opspanelLogin : '';
+$pageTitle = 'Gestionnaire de fichiers';
+require __DIR__ . '/../views/partials/header.php';
 ?>
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <title>Gestionnaire de fichiers — OpsPanel</title>
-</head>
-<body>
-<p>
-    <?php if ($roleId >= 2): ?>
-        <a href="index.php?action=dashboard">Tableau de bord</a> |
-        <a href="index.php?action=terminal">Invite de commande</a> |
-    <?php endif; ?>
-    <?php if ($roleId === 3): ?>
-        <a href="index.php?action=admin">Administration</a> |
-    <?php endif; ?>
-    <?php if ($roleId === 1): ?>
-        <a href="index.php?action=changePassword">Changer mon mot de passe</a> |
-    <?php endif; ?>
-    <a href="index.php?action=logout">Déconnexion</a>
-</p>
 
-<h1>Gestionnaire de fichiers (F4)</h1>
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Gestionnaire de fichiers (F4)</h1>
+        <p class="text-secondary small mb-0">Les opérations de lecture et d'écriture s'exécutent sous l'identité du compte Linux authentifié (le noyau applique les droits).</p>
+    </div>
+</div>
 
 <?php if ($message !== ''): ?>
-    <p style="font-weight:bold;color:<?= $success ? '#1b5e20' : '#b00020' ?>;">
+    <div class="alert <?= $success ? 'alert-success' : 'alert-danger' ?>" role="alert">
         <?= $h($message) ?>
-    </p>
+    </div>
 <?php endif; ?>
 
 <?php if (!is_string($linuxUser) || $linuxUser === ''): ?>
-    <h2>Authentification au compte Linux</h2>
-    <p>Saisis ton mot de passe Linux. Toutes les opérations de fichiers s'exécuteront sous l'identité de ce compte Linux (le noyau décide des droits).</p>
-    <form method="POST" action="index.php?action=files">
-        <input type="hidden" name="csrf_token" value="<?= $h($_SESSION['csrf_files']) ?>">
-        <input type="hidden" name="op" value="linux_login">
-        <label>Compte Linux :
-            <?php if ($roleId === 1): ?>
-                <input type="text" value="<?= $h($opspanelLogin) ?>" disabled>
-            <?php else: ?>
-                <input type="text" name="linux_user" value="<?= $h($opspanelLogin) ?>" pattern="[a-z][a-z0-9_-]{2,31}" required>
-            <?php endif; ?>
-        </label>
-        <br><br>
-        <label>Mot de passe Linux :
-            <input type="password" name="linux_password" required>
-        </label>
-        <br><br>
-        <button type="submit">Ouvrir la session Linux</button>
-    </form>
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-5">
+            <div class="ops-card p-4">
+                <h2 class="h5 fw-bold mb-2">Authentification au compte Linux</h2>
+                <p class="text-secondary small mb-4">Saisis un compte Linux existant (<code class="ops-mono">UID &gt;= 1000</code>) et son mot de passe Linux.</p>
+                <form method="POST" action="index.php?action=files">
+                    <input type="hidden" name="csrf_token" value="<?= $h($_SESSION['csrf_files']) ?>">
+                    <input type="hidden" name="op" value="linux_login">
+                    <div class="mb-3">
+                        <label for="f-linux-user" class="form-label fw-medium">Compte Linux</label>
+                        <?php if ($roleId === 1): ?>
+                            <input id="f-linux-user" type="text" class="form-control ops-mono" value="<?= $h($opspanelLogin) ?>" disabled>
+                        <?php else: ?>
+                            <input id="f-linux-user" type="text" name="linux_user" class="form-control ops-mono" value="<?= $h($prefillLinuxUser) ?>" placeholder="ex: jeremie" pattern="[a-z][a-z0-9_-]{2,31}" required>
+                        <?php endif; ?>
+                    </div>
+                    <div class="mb-4">
+                        <label for="f-linux-pw" class="form-label fw-medium">Mot de passe Linux</label>
+                        <input id="f-linux-pw" type="password" name="linux_password" class="form-control" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Ouvrir la session Linux</button>
+                </form>
+            </div>
+        </div>
+    </div>
 <?php else: ?>
-    <p>
-        Identité Linux active : <strong><?= $h($linuxUser) ?></strong>
-        | Dossier parcouru : <strong><?= $h($targetAccount) ?></strong> (<code><?= $h($baseDir) ?></code>)
-        <form method="POST" action="index.php?action=files" style="display:inline;margin-left:10px;">
-            <input type="hidden" name="csrf_token" value="<?= $h($_SESSION['csrf_files']) ?>">
-            <input type="hidden" name="op" value="linux_logout">
-            <button type="submit">Changer de compte Linux</button>
-        </form>
-    </p>
+    <div class="ops-card p-3 mb-3">
+        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <span class="badge text-bg-success">Identité Linux : <span class="ops-mono"><?= $h($linuxUser) ?></span></span>
+                <span class="badge text-bg-light border text-dark">
+                    Dossier parcouru : <strong class="ops-mono"><?= $h($targetAccount) ?></strong> (<code class="ops-mono"><?= $h($baseDir) ?></code>)
+                </span>
+                <form method="POST" action="index.php?action=files" class="d-inline">
+                    <input type="hidden" name="csrf_token" value="<?= $h($_SESSION['csrf_files']) ?>">
+                    <input type="hidden" name="op" value="linux_logout">
+                    <button type="submit" class="btn btn-sm btn-outline-secondary">Changer de compte Linux</button>
+                </form>
+            </div>
 
-    <?php if ($roleId >= 2): ?>
-        <form method="GET" action="index.php" style="margin-bottom:12px;">
-            <input type="hidden" name="action" value="files">
-            <label>Parcourir le dossier du compte :
-                <select name="account">
-                    <?php foreach ($humanAccounts as $acc): ?>
-                        <option value="<?= $h($acc['login']) ?>" <?= $targetAccount === $acc['login'] ? 'selected' : '' ?>>
-                            <?= $h($acc['login']) ?> (<?= $h($acc['home']) ?>)
-                        </option>
-                    <?php endforeach; ?>
-                </select>
-            </label>
-            <button type="submit">Ouvrir</button>
-        </form>
-    <?php endif; ?>
+            <?php if ($roleId >= 2): ?>
+                <form method="GET" action="index.php" class="d-flex align-items-center gap-2">
+                    <input type="hidden" name="action" value="files">
+                    <label for="f-account" class="small text-secondary text-nowrap mb-0">Compte :</label>
+                    <select id="f-account" name="account" class="form-select form-select-sm ops-mono">
+                        <?php foreach ($humanAccounts as $acc): ?>
+                            <option value="<?= $h($acc['login']) ?>" <?= $targetAccount === $acc['login'] ? 'selected' : '' ?>>
+                                <?= $h($acc['login']) ?> (<?= $h($acc['home']) ?>)
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                    <button type="submit" class="btn btn-sm btn-outline-primary">Ouvrir</button>
+                </form>
+            <?php endif; ?>
+        </div>
+    </div>
 
-    <!-- Fil d'Ariane -->
-    <p>
-        <strong>Fil d'Ariane :</strong>
-        <a href="<?= $h($buildUrl(['account' => $targetAccount, 'path' => ''])) ?>"><?= $h($baseDir) ?></a>
-        <?php
-        if ($cleanRel !== '') {
-            $accPath = '';
-            foreach (explode('/', $cleanRel) as $part) {
-                $accPath = $accPath === '' ? $part : ($accPath . '/' . $part);
-                echo ' / <a href="' . $h($buildUrl(['account' => $targetAccount, 'path' => $accPath])) . '">' . $h($part) . '</a>';
-            }
-        }
-        ?>
-    </p>
-
-    <!-- Saisie directe d'un chemin (permet aussi de tester la protection anti-traversée) -->
-    <form method="GET" action="index.php" style="margin-bottom:14px;">
-        <input type="hidden" name="action" value="files">
-        <input type="hidden" name="account" value="<?= $h($targetAccount) ?>">
-        <label>Aller au chemin :
-            <input type="text" name="path" value="<?= $h($cleanRel) ?>" size="40" placeholder="ex: sous-dossier ou ../../etc">
-        </label>
-        <button type="submit">Ouvrir le chemin</button>
-    </form>
+    <!-- Fil d'Ariane + saisie directe du chemin -->
+    <div class="ops-card p-3 mb-3">
+        <div class="row g-2 align-items-center">
+            <div class="col-lg-7">
+                <nav aria-label="Fil d'Ariane">
+                    <ol class="breadcrumb mb-0 small ops-mono">
+                        <li class="breadcrumb-item">
+                            <a href="<?= $h($buildUrl(['account' => $targetAccount, 'path' => ''])) ?>"><?= $h($baseDir) ?></a>
+                        </li>
+                        <?php
+                        if ($cleanRel !== '') {
+                            $accPath = '';
+                            $parts = explode('/', $cleanRel);
+                            $lastIdx = count($parts) - 1;
+                            foreach ($parts as $idx => $part) {
+                                $accPath = $accPath === '' ? $part : ($accPath . '/' . $part);
+                                if ($idx === $lastIdx) {
+                                    echo '<li class="breadcrumb-item active" aria-current="page">' . $h($part) . '</li>';
+                                } else {
+                                    echo '<li class="breadcrumb-item"><a href="' . $h($buildUrl(['account' => $targetAccount, 'path' => $accPath])) . '">' . $h($part) . '</a></li>';
+                                }
+                            }
+                        }
+                        ?>
+                    </ol>
+                </nav>
+            </div>
+            <div class="col-lg-5">
+                <form method="GET" action="index.php" class="d-flex gap-2">
+                    <input type="hidden" name="action" value="files">
+                    <input type="hidden" name="account" value="<?= $h($targetAccount) ?>">
+                    <input type="text" name="path" value="<?= $h($cleanRel) ?>" class="form-control form-control-sm ops-mono" placeholder="Chemin (ex: sous-dossier ou ../../etc)">
+                    <button type="submit" class="btn btn-sm btn-outline-secondary text-nowrap">Ouvrir</button>
+                </form>
+            </div>
+        </div>
+    </div>
 
     <?php if ($editData !== null): ?>
-        <hr>
-        <h2>Édition du fichier : <code><?= $h($editData['rel']) ?></code></h2>
-        <form method="POST" action="<?= $h($buildUrl(['account' => $targetAccount, 'path' => $cleanRel])) ?>">
-            <input type="hidden" name="csrf_token" value="<?= $h($_SESSION['csrf_files']) ?>">
-            <input type="hidden" name="op" value="write">
-            <input type="hidden" name="account" value="<?= $h($targetAccount) ?>">
-            <input type="hidden" name="file_rel" value="<?= $h($editData['rel']) ?>">
-            <textarea name="content" rows="18" cols="95"><?= $h($editData['content']) ?></textarea>
-            <br><br>
-            <button type="submit">Enregistrer (atomique)</button>
-            <a href="<?= $h($buildUrl(['account' => $targetAccount, 'path' => $cleanRel])) ?>">Fermer l'éditeur</a>
-        </form>
-        <hr>
+        <div class="ops-card p-4 mb-4 border-primary">
+            <h2 class="h5 fw-semibold mb-3">Édition du fichier : <code class="ops-mono"><?= $h($editData['rel']) ?></code></h2>
+            <form method="POST" action="<?= $h($buildUrl(['account' => $targetAccount, 'path' => $cleanRel])) ?>">
+                <input type="hidden" name="csrf_token" value="<?= $h($_SESSION['csrf_files']) ?>">
+                <input type="hidden" name="op" value="write">
+                <input type="hidden" name="account" value="<?= $h($targetAccount) ?>">
+                <input type="hidden" name="file_rel" value="<?= $h($editData['rel']) ?>">
+                <div class="mb-3">
+                    <textarea name="content" rows="16" class="form-control ops-editor-textarea"><?= $h($editData['content']) ?></textarea>
+                </div>
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">Enregistrer (atomique)</button>
+                    <a href="<?= $h($buildUrl(['account' => $targetAccount, 'path' => $cleanRel])) ?>" class="btn btn-outline-secondary">Fermer l'éditeur</a>
+                </div>
+            </form>
+        </div>
     <?php endif; ?>
 
     <?php if ($deleteTarget !== null): ?>
-        <hr>
-        <h2>Confirmer la suppression : <code><?= $h($deleteTarget) ?></code></h2>
-        <form method="POST" action="<?= $h($buildUrl(['account' => $targetAccount, 'path' => $cleanRel])) ?>">
-            <input type="hidden" name="csrf_token" value="<?= $h($_SESSION['csrf_files']) ?>">
-            <input type="hidden" name="op" value="delete">
-            <input type="hidden" name="account" value="<?= $h($targetAccount) ?>">
-            <input type="hidden" name="target_rel" value="<?= $h($deleteTarget) ?>">
-            <label><input type="checkbox" name="confirm_delete" value="1" required> Je confirme la suppression définitive de cet élément.</label>
-            <br><br>
-            <?php if (Auth::adminModeActive()): ?>
-                <label><input type="checkbox" name="recursive" value="1"> Suppression récursive (dossier non vide — mode administrateur actif)</label>
-                <br><br>
-            <?php endif; ?>
-            <button type="submit">Supprimer</button>
-            <a href="<?= $h($buildUrl(['account' => $targetAccount, 'path' => $cleanRel])) ?>">Annuler</a>
-        </form>
-        <hr>
+        <div class="ops-card p-4 mb-4 border-danger">
+            <h2 class="h5 fw-bold text-danger mb-3">Confirmer la suppression : <code class="ops-mono"><?= $h($deleteTarget) ?></code></h2>
+            <form method="POST" action="<?= $h($buildUrl(['account' => $targetAccount, 'path' => $cleanRel])) ?>">
+                <input type="hidden" name="csrf_token" value="<?= $h($_SESSION['csrf_files']) ?>">
+                <input type="hidden" name="op" value="delete">
+                <input type="hidden" name="account" value="<?= $h($targetAccount) ?>">
+                <input type="hidden" name="target_rel" value="<?= $h($deleteTarget) ?>">
+                <div class="form-check mb-2">
+                    <input id="f-confirm-del" class="form-check-input" type="checkbox" name="confirm_delete" value="1" required>
+                    <label class="form-check-label" for="f-confirm-del">Je confirme la suppression définitive de cet élément.</label>
+                </div>
+                <?php if (Auth::adminModeActive()): ?>
+                    <div class="form-check mb-3">
+                        <input id="f-rec-del" class="form-check-input" type="checkbox" name="recursive" value="1">
+                        <label class="form-check-label text-danger fw-medium" for="f-rec-del">Suppression récursive (dossier non vide — mode administrateur actif)</label>
+                    </div>
+                <?php endif; ?>
+                <div class="d-flex gap-2 mt-3">
+                    <button type="submit" class="btn btn-danger">Supprimer</button>
+                    <a href="<?= $h($buildUrl(['account' => $targetAccount, 'path' => $cleanRel])) ?>" class="btn btn-outline-secondary">Annuler</a>
+                </div>
+            </form>
+        </div>
     <?php endif; ?>
 
     <?php if ($renameTarget !== null): ?>
-        <hr>
-        <h2>Renommer / déplacer : <code><?= $h($renameTarget) ?></code></h2>
-        <form method="POST" action="<?= $h($buildUrl(['account' => $targetAccount, 'path' => $cleanRel])) ?>">
-            <input type="hidden" name="csrf_token" value="<?= $h($_SESSION['csrf_files']) ?>">
-            <input type="hidden" name="op" value="rename">
-            <input type="hidden" name="account" value="<?= $h($targetAccount) ?>">
-            <input type="hidden" name="src_rel" value="<?= $h($renameTarget) ?>">
-            <label>Dossier de destination (relatif à la racine) :
-                <input type="text" name="dst_parent" value="<?= $h(dirname($renameTarget) === '.' ? '' : dirname($renameTarget)) ?>">
-            </label>
-            <br><br>
-            <label>Nouveau nom :
-                <input type="text" name="dst_name" value="<?= $h(basename($renameTarget)) ?>" required>
-            </label>
-            <br><br>
-            <button type="submit">Valider</button>
-            <a href="<?= $h($buildUrl(['account' => $targetAccount, 'path' => $cleanRel])) ?>">Annuler</a>
-        </form>
-        <hr>
+        <div class="ops-card p-4 mb-4 border-warning">
+            <h2 class="h5 fw-semibold mb-3">Renommer / déplacer : <code class="ops-mono"><?= $h($renameTarget) ?></code></h2>
+            <form method="POST" action="<?= $h($buildUrl(['account' => $targetAccount, 'path' => $cleanRel])) ?>" class="row g-3">
+                <input type="hidden" name="csrf_token" value="<?= $h($_SESSION['csrf_files']) ?>">
+                <input type="hidden" name="op" value="rename">
+                <input type="hidden" name="account" value="<?= $h($targetAccount) ?>">
+                <input type="hidden" name="src_rel" value="<?= $h($renameTarget) ?>">
+                <div class="col-md-6">
+                    <label for="f-dst-parent" class="form-label fw-medium">Dossier de destination (relatif à la racine)</label>
+                    <input id="f-dst-parent" type="text" name="dst_parent" class="form-control ops-mono" value="<?= $h(dirname($renameTarget) === '.' ? '' : dirname($renameTarget)) ?>">
+                </div>
+                <div class="col-md-6">
+                    <label for="f-dst-name" class="form-label fw-medium">Nouveau nom</label>
+                    <input id="f-dst-name" type="text" name="dst_name" class="form-control ops-mono" value="<?= $h(basename($renameTarget)) ?>" required>
+                </div>
+                <div class="col-12 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">Valider</button>
+                    <a href="<?= $h($buildUrl(['account' => $targetAccount, 'path' => $cleanRel])) ?>" class="btn btn-outline-secondary">Annuler</a>
+                </div>
+            </form>
+        </div>
     <?php endif; ?>
 
-    <!-- Création de dossier et fichier -->
-    <div style="margin-bottom:12px;">
-        <form method="POST" action="<?= $h($buildUrl(['account' => $targetAccount, 'path' => $cleanRel])) ?>" style="display:inline;margin-right:16px;">
-            <input type="hidden" name="csrf_token" value="<?= $h($_SESSION['csrf_files']) ?>">
-            <input type="hidden" name="op" value="mkdir">
-            <input type="hidden" name="account" value="<?= $h($targetAccount) ?>">
-            <input type="hidden" name="parent_rel" value="<?= $h($cleanRel) ?>">
-            <input type="text" name="name" placeholder="Nouveau dossier" required>
-            <button type="submit">Créer dossier</button>
-        </form>
-
-        <form method="POST" action="<?= $h($buildUrl(['account' => $targetAccount, 'path' => $cleanRel])) ?>" style="display:inline;">
-            <input type="hidden" name="csrf_token" value="<?= $h($_SESSION['csrf_files']) ?>">
-            <input type="hidden" name="op" value="touch">
-            <input type="hidden" name="account" value="<?= $h($targetAccount) ?>">
-            <input type="hidden" name="parent_rel" value="<?= $h($cleanRel) ?>">
-            <input type="text" name="name" placeholder="Nouveau fichier" required>
-            <button type="submit">Créer fichier</button>
-        </form>
+    <!-- Actions de création -->
+    <div class="row g-3 mb-3">
+        <div class="col-md-6">
+            <form method="POST" action="<?= $h($buildUrl(['account' => $targetAccount, 'path' => $cleanRel])) ?>" class="ops-card p-3 d-flex gap-2">
+                <input type="hidden" name="csrf_token" value="<?= $h($_SESSION['csrf_files']) ?>">
+                <input type="hidden" name="op" value="mkdir">
+                <input type="hidden" name="account" value="<?= $h($targetAccount) ?>">
+                <input type="hidden" name="parent_rel" value="<?= $h($cleanRel) ?>">
+                <input type="text" name="name" class="form-control form-control-sm ops-mono" placeholder="Nouveau dossier" required>
+                <button type="submit" class="btn btn-sm btn-outline-primary text-nowrap">Créer dossier</button>
+            </form>
+        </div>
+        <div class="col-md-6">
+            <form method="POST" action="<?= $h($buildUrl(['account' => $targetAccount, 'path' => $cleanRel])) ?>" class="ops-card p-3 d-flex gap-2">
+                <input type="hidden" name="csrf_token" value="<?= $h($_SESSION['csrf_files']) ?>">
+                <input type="hidden" name="op" value="touch">
+                <input type="hidden" name="account" value="<?= $h($targetAccount) ?>">
+                <input type="hidden" name="parent_rel" value="<?= $h($cleanRel) ?>">
+                <input type="text" name="name" class="form-control form-control-sm ops-mono" placeholder="Nouveau fichier" required>
+                <button type="submit" class="btn btn-sm btn-outline-primary text-nowrap">Créer fichier</button>
+            </form>
+        </div>
     </div>
 
     <!-- Contenu du dossier -->
-    <table border="1" cellpadding="6" cellspacing="0">
-        <thead>
-            <tr>
-                <th>Nom</th>
-                <th>Type</th>
-                <th>Taille</th>
-                <th>Date de modification</th>
-                <th>Propriétaire</th>
-                <th>Groupe</th>
-                <th>Droits</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
-        <tbody>
-        <?php if ($cleanRel !== ''): ?>
-            <?php $up = dirname($cleanRel); $up = ($up === '.' || $up === '/') ? '' : $up; ?>
-            <tr>
-                <td colspan="8"><a href="<?= $h($buildUrl(['account' => $targetAccount, 'path' => $up])) ?>">.. (Dossier parent)</a></td>
-            </tr>
-        <?php endif; ?>
-        <?php if ($entries === []): ?>
-            <tr><td colspan="8">Dossier vide ou inaccessible.</td></tr>
-        <?php else: ?>
-            <?php foreach ($entries as $e): ?>
-                <tr>
-                    <td>
-                        <?php if ($e['type'] === 'dir' || $e['type'] === 'link'): ?>
-                            <a href="<?= $h($buildUrl(['account' => $targetAccount, 'path' => $e['rel']])) ?>">
-                                <?= $h($e['name']) ?>
-                            </a>
-                        <?php else: ?>
-                            <?= $h($e['name']) ?>
-                        <?php endif; ?>
-                    </td>
-                    <td><?= $h($e['type']) ?></td>
-                    <td><?= $h($e['size_human']) ?></td>
-                    <td><?= $h($e['mtime']) ?></td>
-                    <td><?= $h($e['owner']) ?></td>
-                    <td><?= $h($e['group']) ?></td>
-                    <td><code><?= $h($e['perms']) ?></code></td>
-                    <td>
-                        <?php if ($e['type'] === 'file' || $e['type'] === 'link'): ?>
-                            <a href="<?= $h($buildUrl(['account' => $targetAccount, 'path' => $cleanRel, 'edit' => $e['rel']])) ?>">Éditer</a> |
-                        <?php endif; ?>
-                        <a href="<?= $h($buildUrl(['account' => $targetAccount, 'path' => $cleanRel, 'rename' => $e['rel']])) ?>">Renommer/Déplacer</a> |
-                        <a href="<?= $h($buildUrl(['account' => $targetAccount, 'path' => $cleanRel, 'confirm_delete' => $e['rel']])) ?>">Supprimer</a>
-                    </td>
-                </tr>
-            <?php endforeach; ?>
-        <?php endif; ?>
-        </tbody>
-    </table>
+    <div class="ops-card overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover ops-table mb-0">
+                <thead>
+                    <tr>
+                        <th>Nom</th>
+                        <th>Type</th>
+                        <th>Taille</th>
+                        <th>Date de modification</th>
+                        <th>Propriétaire</th>
+                        <th>Groupe</th>
+                        <th>Droits</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                <?php if ($cleanRel !== ''): ?>
+                    <?php $up = dirname($cleanRel); $up = ($up === '.' || $up === '/') ? '' : $up; ?>
+                    <tr>
+                        <td colspan="8">
+                            <a class="fw-semibold ops-mono text-decoration-none" href="<?= $h($buildUrl(['account' => $targetAccount, 'path' => $up])) ?>">.. (Dossier parent)</a>
+                        </td>
+                    </tr>
+                <?php endif; ?>
+                <?php if ($entries === []): ?>
+                    <tr><td colspan="8" class="text-center text-secondary py-4">Dossier vide ou inaccessible.</td></tr>
+                <?php else: ?>
+                    <?php foreach ($entries as $e): ?>
+                        <?php
+                        $typeBadge = match ($e['type']) {
+                            'dir' => 'text-bg-primary',
+                            'link' => 'text-bg-warning text-dark',
+                            'file' => 'text-bg-light border text-dark',
+                            default => 'text-bg-secondary',
+                        };
+                        ?>
+                        <tr>
+                            <td class="ops-mono">
+                                <?php if ($e['type'] === 'dir' || $e['type'] === 'link'): ?>
+                                    <a class="fw-semibold text-decoration-none" href="<?= $h($buildUrl(['account' => $targetAccount, 'path' => $e['rel']])) ?>">
+                                        <?= $h($e['name']) ?>
+                                    </a>
+                                <?php else: ?>
+                                    <?= $h($e['name']) ?>
+                                <?php endif; ?>
+                            </td>
+                            <td><span class="badge <?= $typeBadge ?>"><?= $h($e['type']) ?></span></td>
+                            <td class="ops-mono text-nowrap"><?= $h($e['size_human']) ?></td>
+                            <td class="ops-mono text-nowrap"><?= $h($e['mtime']) ?></td>
+                            <td class="ops-mono"><?= $h($e['owner']) ?></td>
+                            <td class="ops-mono"><?= $h($e['group']) ?></td>
+                            <td><code class="ops-mono"><?= $h($e['perms']) ?></code></td>
+                            <td class="text-end text-nowrap">
+                                <?php if ($e['type'] === 'file' || $e['type'] === 'link'): ?>
+                                    <a class="btn btn-sm btn-outline-primary" href="<?= $h($buildUrl(['account' => $targetAccount, 'path' => $cleanRel, 'edit' => $e['rel']])) ?>">Éditer</a>
+                                <?php endif; ?>
+                                <a class="btn btn-sm btn-outline-secondary" href="<?= $h($buildUrl(['account' => $targetAccount, 'path' => $cleanRel, 'rename' => $e['rel']])) ?>">Renommer</a>
+                                <a class="btn btn-sm btn-outline-danger" href="<?= $h($buildUrl(['account' => $targetAccount, 'path' => $cleanRel, 'confirm_delete' => $e['rel']])) ?>">Supprimer</a>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                <?php endif; ?>
+                </tbody>
+            </table>
+        </div>
+    </div>
 <?php endif; ?>
-</body>
-</html>
+
+<?php require __DIR__ . '/../views/partials/footer.php'; ?>

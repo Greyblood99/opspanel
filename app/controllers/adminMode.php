@@ -39,23 +39,41 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $_SESSION['csrf_admin_mode'] = bin2hex(random_bytes(32));
     $message = 'Mot de passe incorrect.';
 }
+
+$pageTitle = 'Mode administrateur';
+require __DIR__ . '/../views/partials/header.php';
 ?>
 
-<h1>Activer le mode administrateur</h1>
+<div class="row justify-content-center">
+    <div class="col-md-7 col-lg-5">
+        <div class="ops-card p-4">
+            <span class="badge text-bg-warning text-dark mb-2">Ré-authentification requise</span>
+            <h1 class="h4 fw-bold mb-2">Activer le mode administrateur</h1>
+            <p class="text-secondary small mb-4">
+                Ressaisis ton mot de passe OpsPanel. Le mode reste actif
+                <strong><?= (int) (Auth::ADMIN_MODE_DUREE / 60) ?> minutes</strong>, puis retombe tout seul.
+            </p>
 
-<p>Ressaisis ton mot de passe OpsPanel. Le mode reste actif
-<?= (int) (Auth::ADMIN_MODE_DUREE / 60) ?> minutes, puis retombe tout seul.</p>
+            <?php if ($message !== ''): ?>
+                <div class="alert alert-danger py-2" role="alert">
+                    <?= htmlspecialchars($message, ENT_QUOTES, 'UTF-8') ?>
+                </div>
+            <?php endif; ?>
 
-<form method="POST">
-    <input type="hidden" name="csrf_token"
-           value="<?= htmlspecialchars($_SESSION['csrf_admin_mode'], ENT_QUOTES, 'UTF-8') ?>">
-    <input type="password" name="password" placeholder="Mot de passe" required>
-    <br><br>
-    <button type="submit">Activer</button>
-</form>
+            <form method="POST">
+                <input type="hidden" name="csrf_token"
+                       value="<?= htmlspecialchars($_SESSION['csrf_admin_mode'], ENT_QUOTES, 'UTF-8') ?>">
+                <div class="mb-3">
+                    <label for="admin-password" class="form-label fw-medium">Mot de passe OpsPanel</label>
+                    <input id="admin-password" type="password" name="password" class="form-control" placeholder="Mot de passe" required autofocus>
+                </div>
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-warning fw-semibold">Activer</button>
+                    <a href="index.php?action=admin" class="btn btn-outline-secondary">Retour à l'administration</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
 
-<?php if ($message !== ''): ?>
-    <p><?= htmlspecialchars($message, ENT_QUOTES, 'UTF-8') ?></p>
-<?php endif; ?>
-
-<p><a href="index.php?action=admin">Retour à l'administration</a></p>
+<?php require __DIR__ . '/../views/partials/footer.php'; ?>

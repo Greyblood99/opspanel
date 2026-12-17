@@ -151,40 +151,65 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $h = static fn(mixed $v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
+$pageTitle = 'Arrêter un processus';
+require __DIR__ . '/../views/partials/header.php';
 ?>
 
-<p><a href="index.php?action=dashboard">Tableau de bord</a> | <a href="index.php?action=admin">Administration</a></p>
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="ops-card p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h1 class="h4 fw-bold mb-0">Arrêter un processus</h1>
+                <span class="badge text-bg-warning text-dark">Mode admin : <?= (int) Auth::adminModeRemaining() ?> s</span>
+            </div>
+            <p class="text-secondary small mb-4">
+                Envoie <code class="ops-mono">SIGTERM</code> puis <code class="ops-mono">SIGKILL</code> si nécessaire. Les processus système (UID &lt; 1000) et les services protégés sont refusés.
+            </p>
 
-<h1>Arrêter un processus</h1>
-<p>Action sensible : réservée au mode administrateur (encore <?= (int) Auth::adminModeRemaining() ?> s). Envoie <code>SIGTERM</code> puis <code>SIGKILL</code> si nécessaire. Les processus système (UID &lt; 1000) et les services protégés sont refusés.</p>
+            <?php if ($message !== ''): ?>
+                <div class="alert <?= $success ? 'alert-success' : 'alert-danger' ?>" role="alert">
+                    <?= $h($message) ?>
+                </div>
+            <?php endif; ?>
 
-<?php if ($message !== ''): ?>
-    <p style="font-weight:bold;color:<?= $success ? '#1b5e20' : '#b00020' ?>;">
-        <?= $h($message) ?>
-    </p>
-<?php endif; ?>
+            <?php if ($procInfo !== null): ?>
+                <div class="border border-danger rounded p-3 mb-4 bg-danger-subtle bg-opacity-10">
+                    <h2 class="h6 fw-bold text-danger mb-3">Confirmation requise</h2>
+                    <dl class="row mb-0 small">
+                        <dt class="col-sm-4">PID</dt>
+                        <dd class="col-sm-8 ops-mono"><?= $h($procInfo['pid']) ?></dd>
+                        <dt class="col-sm-4">Nom du processus</dt>
+                        <dd class="col-sm-8"><code class="ops-mono fw-bold"><?= $h($procInfo['comm']) ?></code></dd>
+                        <dt class="col-sm-4">Propriétaire</dt>
+                        <dd class="col-sm-8 ops-mono"><?= $h($procInfo['owner']) ?></dd>
+                        <dt class="col-sm-4">Ligne de commande</dt>
+                        <dd class="col-sm-8"><code class="ops-mono text-break"><?= $h($procInfo['cmdline']) ?></code></dd>
+                    </dl>
+                </div>
 
-<?php if ($procInfo !== null): ?>
-    <h2>Confirmation requise</h2>
-    <ul>
-        <li><strong>PID :</strong> <?= $h($procInfo['pid']) ?></li>
-        <li><strong>Nom du processus :</strong> <code><?= $h($procInfo['comm']) ?></code></li>
-        <li><strong>Propriétaire :</strong> <?= $h($procInfo['owner']) ?></li>
-        <li><strong>Commande :</strong> <code><?= $h($procInfo['cmdline']) ?></code></li>
-    </ul>
+                <form method="POST" action="index.php?action=killProcess" class="d-flex flex-wrap gap-2">
+                    <input type="hidden" name="csrf_token" value="<?= $h($_SESSION['csrf_kill_process']) ?>">
+                    <input type="hidden" name="pid" value="<?= $h($procInfo['pid']) ?>">
+                    <button type="submit" class="btn btn-danger fw-semibold">
+                        Confirmer l'arrêt de <?= $h($procInfo['comm']) ?> (PID <?= $h($procInfo['pid']) ?>)
+                    </button>
+                    <a href="index.php?action=dashboard" class="btn btn-outline-secondary">Annuler</a>
+                </form>
+            <?php else: ?>
+                <form method="GET" action="index.php" class="row g-2 align-items-end">
+                    <input type="hidden" name="action" value="killProcess">
+                    <div class="col-sm-6">
+                        <label for="kill-pid" class="form-label fw-medium">PID du processus à inspecter</label>
+                        <input id="kill-pid" type="number" name="pid" min="2" step="1" class="form-control" required>
+                    </div>
+                    <div class="col-sm-6 d-flex gap-2">
+                        <button type="submit" class="btn btn-danger">Vérifier et confirmer</button>
+                        <a href="index.php?action=dashboard" class="btn btn-outline-secondary">Tableau de bord</a>
+                    </div>
+                </form>
+            <?php endif; ?>
+        </div>
+    </div>
+</div>
 
-    <form method="POST" action="index.php?action=killProcess">
-        <input type="hidden" name="csrf_token" value="<?= $h($_SESSION['csrf_kill_process']) ?>">
-        <input type="hidden" name="pid" value="<?= $h($procInfo['pid']) ?>">
-        <button type="submit">Confirmer l'arrêt de <?= $h($procInfo['comm']) ?> (PID <?= $h($procInfo['pid']) ?>)</button>
-        <a href="index.php?action=dashboard">Annuler</a>
-    </form>
-<?php else: ?>
-    <form method="GET" action="index.php">
-        <input type="hidden" name="action" value="killProcess">
-        <label>PID du processus à inspecter :
-            <input type="number" name="pid" min="2" step="1" required>
-        </label>
-        <button type="submit">Vérifier et confirmer</button>
-    </form>
-<?php endif; ?>
+<?php require __DIR__ . '/../views/partials/footer.php'; ?>

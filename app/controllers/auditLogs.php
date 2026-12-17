@@ -136,117 +136,147 @@ $buildPageUrl = static function (int $targetPage) use ($periode, $dateDebut, $da
 };
 
 $h = static fn(mixed $v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
+$pageTitle = 'Journal d\'audit';
+require __DIR__ . '/../views/partials/header.php';
 ?>
 
-<p><a href="index.php?action=admin">Retour à l'administration</a> | <a href="index.php?action=dashboard">Tableau de bord</a></p>
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Journal d'audit OpsPanel</h1>
+        <p class="text-secondary mb-0">
+            Total : <strong><?= $totalLignes ?></strong> événement(s) — Page <?= $page ?> / <?= $totalPages ?> (tri : date décroissante).
+        </p>
+    </div>
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-secondary btn-sm" href="index.php?action=admin">Administration</a>
+        <a class="btn btn-outline-primary btn-sm" href="index.php?action=dashboard">Tableau de bord</a>
+    </div>
+</div>
 
-<h1>Journal d'audit OpsPanel</h1>
-<p>Total : <strong><?= $totalLignes ?></strong> événement(s) — Page <?= $page ?> / <?= $totalPages ?> (tri : date décroissante).</p>
+<div class="ops-card p-3 p-md-4 mb-4">
+    <form method="GET" action="index.php" class="row g-3 align-items-end">
+        <input type="hidden" name="action" value="auditLogs">
 
-<form method="GET" action="index.php">
-    <input type="hidden" name="action" value="auditLogs">
+        <div class="col-sm-6 col-md-4 col-lg-2">
+            <label for="periode" class="form-label small fw-semibold">Période rapide</label>
+            <select id="periode" name="periode" class="form-select form-select-sm">
+                <?php foreach ($periodesAutorisees as $k => $label): ?>
+                    <option value="<?= $h($k) ?>" <?= $periode === $k ? 'selected' : '' ?>>
+                        <?= $h($label) ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
+        </div>
 
-    <label>Période rapide :
-        <select name="periode">
-            <?php foreach ($periodesAutorisees as $k => $label): ?>
-                <option value="<?= $h($k) ?>" <?= $periode === $k ? 'selected' : '' ?>>
-                    <?= $h($label) ?>
-                </option>
-            <?php endforeach; ?>
-        </select>
-    </label>
+        <div class="col-sm-6 col-md-4 col-lg-2">
+            <label for="date_debut" class="form-label small fw-semibold">Du</label>
+            <input id="date_debut" type="date" name="date_debut" class="form-control form-control-sm" value="<?= $h($dateDebut) ?>">
+        </div>
 
-    <label>Du :
-        <input type="date" name="date_debut" value="<?= $h($dateDebut) ?>">
-    </label>
+        <div class="col-sm-6 col-md-4 col-lg-2">
+            <label for="date_fin" class="form-label small fw-semibold">Au</label>
+            <input id="date_fin" type="date" name="date_fin" class="form-control form-control-sm" value="<?= $h($dateFin) ?>">
+        </div>
 
-    <label>Au :
-        <input type="date" name="date_fin" value="<?= $h($dateFin) ?>">
-    </label>
+        <div class="col-sm-6 col-md-4 col-lg-2">
+            <label for="acteur" class="form-label small fw-semibold">Acteur</label>
+            <select id="acteur" name="acteur" class="form-select form-select-sm">
+                <option value="">Tous les acteurs</option>
+                <option value="__none__" <?= $acteur === '__none__' ? 'selected' : '' ?>>Non authentifié / système</option>
+                <?php foreach ($acteursDisponibles as $act): ?>
+                    <option value="<?= $h($act) ?>" <?= $acteur === $act ? 'selected' : '' ?>>
+                        <?= $h($act) ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
+        </div>
 
-    <br><br>
+        <div class="col-sm-6 col-md-4 col-lg-2">
+            <label for="type_action" class="form-label small fw-semibold">Type d'action</label>
+            <select id="type_action" name="type_action" class="form-select form-select-sm">
+                <option value="">Toutes les actions</option>
+                <?php foreach ($actionsDisponibles as $actName): ?>
+                    <option value="<?= $h($actName) ?>" <?= $typeAct === $actName ? 'selected' : '' ?>>
+                        <?= $h($actName) ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
+        </div>
 
-    <label>Acteur :
-        <select name="acteur">
-            <option value="">Tous les acteurs</option>
-            <option value="__none__" <?= $acteur === '__none__' ? 'selected' : '' ?>>Non authentifié / système</option>
-            <?php foreach ($acteursDisponibles as $act): ?>
-                <option value="<?= $h($act) ?>" <?= $acteur === $act ? 'selected' : '' ?>>
-                    <?= $h($act) ?>
-                </option>
-            <?php endforeach; ?>
-        </select>
-    </label>
+        <div class="col-sm-6 col-md-4 col-lg-2">
+            <label for="resultat" class="form-label small fw-semibold">Résultat</label>
+            <select id="resultat" name="resultat" class="form-select form-select-sm">
+                <option value="">Tous</option>
+                <option value="SUCCES" <?= $resultat === 'SUCCES' ? 'selected' : '' ?>>SUCCES</option>
+                <option value="ECHEC" <?= $resultat === 'ECHEC' ? 'selected' : '' ?>>ECHEC</option>
+            </select>
+        </div>
 
-    <label>Type d'action :
-        <select name="type_action">
-            <option value="">Toutes les actions</option>
-            <?php foreach ($actionsDisponibles as $actName): ?>
-                <option value="<?= $h($actName) ?>" <?= $typeAct === $actName ? 'selected' : '' ?>>
-                    <?= $h($actName) ?>
-                </option>
-            <?php endforeach; ?>
-        </select>
-    </label>
+        <div class="col-12 d-flex gap-2">
+            <button type="submit" class="btn btn-primary btn-sm">Filtrer</button>
+            <a href="index.php?action=auditLogs" class="btn btn-outline-secondary btn-sm">Réinitialiser</a>
+        </div>
+    </form>
+</div>
 
-    <label>Résultat :
-        <select name="resultat">
-            <option value="">Tous</option>
-            <option value="SUCCES" <?= $resultat === 'SUCCES' ? 'selected' : '' ?>>SUCCES</option>
-            <option value="ECHEC" <?= $resultat === 'ECHEC' ? 'selected' : '' ?>>ECHEC</option>
-        </select>
-    </label>
+<div class="ops-card overflow-hidden mb-4">
+    <div class="table-responsive">
+        <table class="table table-hover ops-table mb-0">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Date / Heure</th>
+                    <th>Acteur</th>
+                    <th>Action</th>
+                    <th>Cible</th>
+                    <th>Résultat</th>
+                    <th>Adresse IP</th>
+                </tr>
+            </thead>
+            <tbody>
+            <?php if ($logs === []): ?>
+                <tr><td colspan="7" class="text-center text-secondary py-4">Aucun événement trouvé pour ces critères.</td></tr>
+            <?php else: ?>
+                <?php foreach ($logs as $row): ?>
+                    <?php $isFail = ($row['resultat'] ?? '') === 'ECHEC'; ?>
+                    <tr class="<?= $isFail ? 'table-danger' : '' ?>">
+                        <td class="ops-mono text-secondary"><?= (int) $row['id'] ?></td>
+                        <td class="ops-mono text-nowrap"><?= $h($row['created_at'] ?? '') ?></td>
+                        <td><?= $h($row['acteur_login'] ?? ($row['user_id'] !== null ? 'ID #' . $row['user_id'] : 'Non authentifié')) ?></td>
+                        <td><code class="ops-mono"><?= $h($row['action'] ?? '') ?></code></td>
+                        <td><code class="ops-mono text-break"><?= $h($row['cible'] ?? '-') ?></code></td>
+                        <td>
+                            <span class="badge <?= $isFail ? 'text-bg-danger' : 'text-bg-success' ?>">
+                                <?= $h($row['resultat'] ?? '') ?>
+                            </span>
+                        </td>
+                        <td class="ops-mono"><?= $h($row['ip'] ?? '') ?></td>
+                    </tr>
+                <?php endforeach; ?>
+            <?php endif; ?>
+            </tbody>
+        </table>
+    </div>
+</div>
 
-    <button type="submit">Filtrer</button>
-    <a href="index.php?action=auditLogs">Réinitialiser</a>
-</form>
+<nav aria-label="Pagination du journal d'audit">
+    <ul class="pagination pagination-sm justify-content-center">
+        <li class="page-item <?= $page <= 1 ? 'disabled' : '' ?>">
+            <a class="page-link" href="<?= $h($buildPageUrl(1)) ?>">&laquo; Première</a>
+        </li>
+        <li class="page-item <?= $page <= 1 ? 'disabled' : '' ?>">
+            <a class="page-link" href="<?= $h($buildPageUrl(max(1, $page - 1))) ?>">&lsaquo; Précédente</a>
+        </li>
+        <li class="page-item disabled">
+            <span class="page-link">Page <?= $page ?> sur <?= $totalPages ?></span>
+        </li>
+        <li class="page-item <?= $page >= $totalPages ? 'disabled' : '' ?>">
+            <a class="page-link" href="<?= $h($buildPageUrl(min($totalPages, $page + 1))) ?>">Suivante &rsaquo;</a>
+        </li>
+        <li class="page-item <?= $page >= $totalPages ? 'disabled' : '' ?>">
+            <a class="page-link" href="<?= $h($buildPageUrl($totalPages)) ?>">Dernière &raquo;</a>
+        </li>
+    </ul>
+</nav>
 
-<br>
-
-<table border="1" cellpadding="6" cellspacing="0">
-    <thead>
-        <tr>
-            <th>ID</th>
-            <th>Date / Heure</th>
-            <th>Acteur</th>
-            <th>Action</th>
-            <th>Cible</th>
-            <th>Résultat</th>
-            <th>Adresse IP</th>
-        </tr>
-    </thead>
-    <tbody>
-    <?php if ($logs === []): ?>
-        <tr><td colspan="7">Aucun événement trouvé pour ces critères.</td></tr>
-    <?php else: ?>
-        <?php foreach ($logs as $row): ?>
-            <?php $isFail = ($row['resultat'] ?? '') === 'ECHEC'; ?>
-            <tr style="<?= $isFail ? 'background:#ffe6e6;' : '' ?>">
-                <td><?= (int) $row['id'] ?></td>
-                <td><?= $h($row['created_at'] ?? '') ?></td>
-                <td><?= $h($row['acteur_login'] ?? ($row['user_id'] !== null ? 'ID #' . $row['user_id'] : 'Non authentifié')) ?></td>
-                <td><code><?= $h($row['action'] ?? '') ?></code></td>
-                <td><code><?= $h($row['cible'] ?? '-') ?></code></td>
-                <td style="<?= $isFail ? 'color:#b00020;font-weight:bold;' : 'color:#1b5e20;font-weight:bold;' ?>">
-                    <?= $h($row['resultat'] ?? '') ?>
-                </td>
-                <td><?= $h($row['ip'] ?? '') ?></td>
-            </tr>
-        <?php endforeach; ?>
-    <?php endif; ?>
-    </tbody>
-</table>
-
-<p>
-    <?php if ($page > 1): ?>
-        <a href="<?= $h($buildPageUrl(1)) ?>">&laquo; Première</a> |
-        <a href="<?= $h($buildPageUrl($page - 1)) ?>">&lsaquo; Précédente</a> |
-    <?php endif; ?>
-
-    Page <?= $page ?> sur <?= $totalPages ?>
-
-    <?php if ($page < $totalPages): ?>
-        | <a href="<?= $h($buildPageUrl($page + 1)) ?>">Suivante &rsaquo;</a>
-        | <a href="<?= $h($buildPageUrl($totalPages)) ?>">Dernière &raquo;</a>
-    <?php endif; ?>
-</p>
+<?php require __DIR__ . '/../views/partials/footer.php'; ?>

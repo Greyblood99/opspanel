@@ -65,43 +65,61 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $_SESSION['csrf_create_user'] = bin2hex(random_bytes(32));
 }
+
+$pageTitle = 'Créer un utilisateur Linux';
+require __DIR__ . '/../views/partials/header.php';
 ?>
 
-<h1>Créer un utilisateur Linux</h1>
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="ops-card p-4">
+            <h1 class="h4 fw-bold mb-1">Créer un utilisateur Linux</h1>
+            <p class="text-secondary small mb-4">Crée un compte système avec son dossier personnel et l'affecte à un groupe autorisé.</p>
 
-<form method="POST">
-    <input type="hidden" name="csrf_token"
-           value="<?= htmlspecialchars($_SESSION['csrf_create_user'], ENT_QUOTES, 'UTF-8') ?>">
+            <?php if ($message !== ''): ?>
+                <div class="alert <?= $success ? 'alert-success' : 'alert-danger' ?>" role="alert">
+                    <?= htmlspecialchars($message, ENT_QUOTES, 'UTF-8') ?>
+                </div>
+            <?php endif; ?>
 
-    <label>Nom d'utilisateur Linux :</label>
-    <input type="text" name="username" minlength="3" maxlength="32"
-           pattern="[a-z][a-z0-9_-]{2,31}" required>
-    <br><br>
+            <form method="POST">
+                <input type="hidden" name="csrf_token"
+                       value="<?= htmlspecialchars($_SESSION['csrf_create_user'], ENT_QUOTES, 'UTF-8') ?>">
 
-    <label>Groupe :</label>
-    <select name="groupe" required>
-        <?php foreach (Groups::liste() as $g): ?>
-            <option value="<?= htmlspecialchars($g, ENT_QUOTES, 'UTF-8') ?>">
-                <?= htmlspecialchars($g, ENT_QUOTES, 'UTF-8') ?>
-            </option>
-        <?php endforeach; ?>
-    </select>
-    <br><br>
+                <div class="mb-3">
+                    <label for="cu-username" class="form-label fw-medium">Nom d'utilisateur Linux</label>
+                    <input id="cu-username" type="text" name="username" class="form-control ops-mono" minlength="3" maxlength="32"
+                           pattern="[a-z][a-z0-9_-]{2,31}" placeholder="ex: jdupont" required>
+                    <div class="form-text">3 à 32 caractères : minuscules, chiffres, <code>-</code> et <code>_</code>.</div>
+                </div>
 
-    <label>Mot de passe initial :</label>
-    <input type="password" name="password" minlength="10" required>
-    <br><br>
+                <div class="mb-3">
+                    <label for="cu-groupe" class="form-label fw-medium">Groupe</label>
+                    <select id="cu-groupe" name="groupe" class="form-select" required>
+                        <?php foreach (Groups::liste() as $g): ?>
+                            <option value="<?= htmlspecialchars($g, ENT_QUOTES, 'UTF-8') ?>">
+                                <?= htmlspecialchars($g, ENT_QUOTES, 'UTF-8') ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
 
-    <button type="submit">Créer l'utilisateur</button>
-</form>
+                <div class="mb-4">
+                    <label for="cu-password" class="form-label fw-medium">Mot de passe initial</label>
+                    <input id="cu-password" type="password" name="password" class="form-control" minlength="10" required>
+                    <div class="form-text">10 caractères minimum (transmis par entrée standard).</div>
+                </div>
 
-<?php if ($message !== ''): ?>
-    <p><?= htmlspecialchars($message, ENT_QUOTES, 'UTF-8') ?></p>
-<?php endif; ?>
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="submit" class="btn btn-primary">Créer l'utilisateur</button>
+                    <a href="index.php?action=dashboard" class="btn btn-outline-secondary">Tableau de bord</a>
+                    <?php if ((int) ($_SESSION['user']['role_id'] ?? 0) === 3): ?>
+                        <a href="index.php?action=admin" class="btn btn-outline-secondary">Administration</a>
+                    <?php endif; ?>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
 
-<p>
-    <a href="index.php?action=dashboard">Retour au tableau de bord</a>
-    <?php if ((int) ($_SESSION['user']['role_id'] ?? 0) === 3): ?>
-        | <a href="index.php?action=admin">Administration</a>
-    <?php endif; ?>
-</p>
+<?php require __DIR__ . '/../views/partials/footer.php'; ?>

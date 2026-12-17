@@ -56,29 +56,45 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $_SESSION['csrf_delete_user'] = bin2hex(random_bytes(32));
 }
+
+$pageTitle = 'Supprimer un utilisateur';
+require __DIR__ . '/../views/partials/header.php';
 ?>
 
-<h1>Supprimer un utilisateur Linux</h1>
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="ops-card border-danger p-4">
+            <span class="badge text-bg-danger mb-2">Action irréversible · Mode admin actif</span>
+            <h1 class="h4 fw-bold mb-1">Supprimer un utilisateur Linux</h1>
+            <p class="text-secondary small mb-4">Le dossier personnel est supprimé avec le compte. Les comptes système et protégés sont refusés.</p>
 
-<p>Le dossier personnel est supprimé avec le compte.</p>
+            <?php if ($message !== ''): ?>
+                <div class="alert <?= $success ? 'alert-success' : 'alert-danger' ?>" role="alert">
+                    <?= htmlspecialchars($message, ENT_QUOTES, 'UTF-8') ?>
+                </div>
+            <?php endif; ?>
 
-<form method="POST">
-    <input type="hidden" name="csrf_token"
-           value="<?= htmlspecialchars($_SESSION['csrf_delete_user'], ENT_QUOTES, 'UTF-8') ?>">
+            <form method="POST">
+                <input type="hidden" name="csrf_token"
+                       value="<?= htmlspecialchars($_SESSION['csrf_delete_user'], ENT_QUOTES, 'UTF-8') ?>">
 
-    <label>Login à supprimer :</label>
-    <input type="text" name="login" required>
-    <br><br>
+                <div class="mb-3">
+                    <label for="du-login" class="form-label fw-medium">Login à supprimer</label>
+                    <input id="du-login" type="text" name="login" class="form-control ops-mono" required>
+                </div>
 
-    <label>Ressaisir le login pour confirmer :</label>
-    <input type="text" name="confirm" required>
-    <br><br>
+                <div class="mb-4">
+                    <label for="du-confirm" class="form-label fw-medium">Ressaisir le login pour confirmer</label>
+                    <input id="du-confirm" type="text" name="confirm" class="form-control ops-mono" required>
+                </div>
 
-    <button type="submit">Supprimer définitivement</button>
-</form>
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="submit" class="btn btn-danger fw-semibold">Supprimer définitivement</button>
+                    <a href="index.php?action=admin" class="btn btn-outline-secondary">Retour à l'administration</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
 
-<?php if ($message !== ''): ?>
-    <p><?= htmlspecialchars($message, ENT_QUOTES, 'UTF-8') ?></p>
-<?php endif; ?>
-
-<p><a href="index.php?action=admin">Retour à l'administration</a></p>
+<?php require __DIR__ . '/../views/partials/footer.php'; ?>

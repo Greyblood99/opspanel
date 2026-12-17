@@ -58,38 +58,53 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $_SESSION['csrf_add_group'] = bin2hex(random_bytes(32));
 }
+
+$pageTitle = 'Ajouter à un groupe';
+require __DIR__ . '/../views/partials/header.php';
 ?>
 
-<h1>Ajouter un utilisateur à un groupe</h1>
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="ops-card p-4">
+            <h1 class="h4 fw-bold mb-1">Ajouter un utilisateur à un groupe</h1>
+            <p class="text-secondary small mb-4">Ajoute un utilisateur Linux existant à un groupe secondaire autorisé.</p>
 
-<form method="POST">
-    <input type="hidden" name="csrf_token"
-           value="<?= htmlspecialchars($_SESSION['csrf_add_group'], ENT_QUOTES, 'UTF-8') ?>">
+            <?php if ($message !== ''): ?>
+                <div class="alert <?= $success ? 'alert-success' : 'alert-danger' ?>" role="alert">
+                    <?= htmlspecialchars($message, ENT_QUOTES, 'UTF-8') ?>
+                </div>
+            <?php endif; ?>
 
-    <label>Login :</label>
-    <input type="text" name="login" minlength="3" maxlength="32" required>
-    <br><br>
+            <form method="POST">
+                <input type="hidden" name="csrf_token"
+                       value="<?= htmlspecialchars($_SESSION['csrf_add_group'], ENT_QUOTES, 'UTF-8') ?>">
 
-    <label>Groupe :</label>
-    <select name="groupe" required>
-        <?php foreach (Groups::liste() as $g): ?>
-            <option value="<?= htmlspecialchars($g, ENT_QUOTES, 'UTF-8') ?>">
-                <?= htmlspecialchars($g, ENT_QUOTES, 'UTF-8') ?>
-            </option>
-        <?php endforeach; ?>
-    </select>
-    <br><br>
+                <div class="mb-3">
+                    <label for="ag-login" class="form-label fw-medium">Login Linux</label>
+                    <input id="ag-login" type="text" name="login" class="form-control ops-mono" minlength="3" maxlength="32" required>
+                </div>
 
-    <button type="submit">Ajouter</button>
-</form>
+                <div class="mb-4">
+                    <label for="ag-groupe" class="form-label fw-medium">Groupe secondaire</label>
+                    <select id="ag-groupe" name="groupe" class="form-select" required>
+                        <?php foreach (Groups::liste() as $g): ?>
+                            <option value="<?= htmlspecialchars($g, ENT_QUOTES, 'UTF-8') ?>">
+                                <?= htmlspecialchars($g, ENT_QUOTES, 'UTF-8') ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
 
-<?php if ($message !== ''): ?>
-    <p><?= htmlspecialchars($message, ENT_QUOTES, 'UTF-8') ?></p>
-<?php endif; ?>
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="submit" class="btn btn-primary">Ajouter</button>
+                    <a href="index.php?action=dashboard" class="btn btn-outline-secondary">Tableau de bord</a>
+                    <?php if ((int) ($_SESSION['user']['role_id'] ?? 0) === 3): ?>
+                        <a href="index.php?action=admin" class="btn btn-outline-secondary">Administration</a>
+                    <?php endif; ?>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
 
-<p>
-    <a href="index.php?action=dashboard">Retour au tableau de bord</a>
-    <?php if ((int) ($_SESSION['user']['role_id'] ?? 0) === 3): ?>
-        | <a href="index.php?action=admin">Administration</a>
-    <?php endif; ?>
-</p>
+<?php require __DIR__ . '/../views/partials/footer.php'; ?>
