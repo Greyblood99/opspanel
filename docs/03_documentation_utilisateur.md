@@ -22,7 +22,7 @@ Sur OpsPanel, il existe deux types de comptes distincts :
    - En tant qu'**Utilisateur**, tu arrives directement sur ton **Gestionnaire de fichiers**.
 3. Pour fermer ta session quand tu as terminé, clique toujours sur **Déconnexion** en haut de la page.
 
-> **[CAPTURE À INSÉRER : Page de connexion OpsPanel]**
+
 
 ### Changer son propre mot de passe
 - Si tu es connecté en **Utilisateur**, clique sur **Changer mon mot de passe** en haut de la page.
@@ -42,7 +42,6 @@ Sur OpsPanel, il existe deux types de comptes distincts :
 3. Clique sur **Créer l'utilisateur**.
 4. Un message confirme `Utilisateur Linux créé avec succès.` (son dossier personnel `/home/<login>` est créé automatiquement).
 
-> **[CAPTURE À INSÉRER : Formulaire « Créer un utilisateur Linux » avec message de succès]**
 
 ---
 
@@ -56,7 +55,6 @@ Sur OpsPanel, il existe deux types de comptes distincts :
 4. Clique sur **Réinitialiser**.
 5. Communique le mot de passe temporaire à l'utilisateur de vive voix ou par un canal sécurisé, et invite-le à le changer ensuite.
 
-> **[CAPTURE À INSÉRER : Formulaire « Réinitialiser un mot de passe Linux »]**
 
 ---
 
@@ -70,7 +68,6 @@ Sur OpsPanel, il existe deux types de comptes distincts :
 4. Clique sur **Ajouter**.
 5. Si l'utilisateur est déjà dans ce groupe ou si le groupe n'est pas autorisé, OpsPanel affiche un message d'erreur explicite.
 
-> **[CAPTURE À INSÉRER : Formulaire « Ajouter un utilisateur à un groupe »]**
 
 ---
 
@@ -86,7 +83,6 @@ Sur OpsPanel, il existe deux types de comptes distincts :
    - **Top 20 processus** : liste les 20 programmes qui utilisent le plus de mémoire.
 3. **Alerte rouge (`> 80 %`)** : si la mémoire ou une partition passe au rouge au-delà de 80 %, préviens le responsable informatique.
 
-> **[CAPTURE À INSÉRER : Tableau de bord système avec ses 4 sections]**
 
 ---
 
@@ -99,7 +95,6 @@ Sur OpsPanel, il existe deux types de comptes distincts :
 2. Saisis ton **Compte Linux** (ex. `jeremie` ou ton login personnel) et ton **Mot de passe Linux**, puis clique sur **Ouvrir la session Linux**.
    - *Rappel :* Tes droits sont exactement ceux de ton compte Linux. Si tu essaies d'ouvrir le dossier d'un autre utilisateur sans autorisation Linux, le système te refusera l'accès.
 
-> **[CAPTURE À INSÉRER : Écran d'authentification Linux du gestionnaire de fichiers]**
 
 ### Étape 2 : Naviguer et modifier
 - **Naviguer** : clique sur le nom d'un dossier pour l'ouvrir, ou utilise le **Fil d'Ariane** en haut pour revenir en arrière.
@@ -108,7 +103,6 @@ Sur OpsPanel, il existe deux types de comptes distincts :
 - **Renommer / Déplacer** : clique sur **Renommer/Déplacer**, indique le dossier de destination relatif et le nouveau nom.
 - **Supprimer** : clique sur **Supprimer**, coche la case de confirmation puis valide. *(La suppression d'un dossier non vide est réservée à l'administrateur.)*
 
-> **[CAPTURE À INSÉRER : Liste des fichiers avec fil d'Ariane et actions]**
 
 ---
 
@@ -125,8 +119,6 @@ Sur OpsPanel, il existe deux types de comptes distincts :
    - Les commandes interactives (comme `nano` ou `top`) ne fonctionnent pas ici (délai maximal de 10 secondes).
    - Tu ne peux pas utiliser `sudo` ni lire des fichiers système protégés : tes actions s'exécutent uniquement sous ton propre compte Linux.
 
-> **[CAPTURE À INSÉRER : Invite de commande avec résultat de `id` et d'un refus noyau]**
-
 ---
 
 ## Fiche 8 — Opérations réservées à l'Administrateur (pour référence)
@@ -137,4 +129,3 @@ L'Administrateur dispose en plus du menu **Administration** et du **Mode adminis
 - **Arrêter un processus** qui s'emballe depuis le tableau de bord (mode admin + confirmation affichant le nom du processus, avec refus des services protégés) ;
 - **Consulter le journal d'audit** filtré par période, acteur, type d'action et résultat.
 
-> **[CAPTURE À INSÉRER : Page Administration et Journal d'audit filtré]**
