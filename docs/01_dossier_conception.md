@@ -131,35 +131,15 @@ echo '<pre>' . $output . '</pre>';
 
 **Exploitation observée :** en passant `user=jeremie; whoami; head -n 3 /etc/passwd`, le shell interprète `;` comme séparateur de commandes et exécute `whoami` puis lit `/etc/passwd` sous l'identité `www-data`.
 
-> **[CAPTURE À INSÉRER : exécution de l'injection de commande sur le code naïf (`test_naif.php`) sur `SRV-OPS01`]**
+<img width="1920" height="952" alt="Screenshot 2026-12-18 at 10-51-49 Démo Code Naïf" src="https://github.com/user-attachments/assets/a5708db8-8520-44ce-899c-ee58a8641e37" />
+
 
 ### 5.2 Parades mises en œuvre dans OpsPanel
 1. **Validation stricte par liste blanche** : les identifiants Linux et groupes doivent correspondre à `/\A[a-z][a-z0-9_-]{2,31}\z/` ; les PID à `/\A[1-9][0-9]{0,6}\z/` ; les groupes sont vérifiés dans `/etc/opspanel/groups.allowed`. Tout caractère spécial (`;`, `|`, `&`, `$`, backtick, espace, saut de ligne) est rejeté et journalisé.
 2. **Invocation directe sans interpréteur shell** : `Privileged::run()` appelle `proc_open(['/usr/bin/sudo', '-n', $script, ...$args])` avec un **tableau d'arguments** (aucun `/bin/sh -c`).
 3. **Passage des secrets et données par `stdin`** : mots de passe (F2/F4), contenu de fichier édité (F4) et commande utilisateur (F5) passent par `stdin`.
 4. **Revalidation dans les scripts Bash** : chaque script `/opt/opspanel/*.sh` revalide indépendamment ses paramètres (`_common.sh`) avant d'appeler la commande système.
-5. **Restriction `sudo` nominative** : depuis un shell `www-data`, toute commande hors des 10 scripts autorisés est refusée.
 
-> **[CAPTURE À INSÉRER : tentative d'injection dans le champ login/création d'OpsPanel bloquée et ligne correspondante dans `auditLogs`]**  
-> **[CAPTURE À INSÉRER : terminal `www-data` montrant `sudo -l` et le refus de `sudo -n id`]**
-
----
-
-## 6. Jeu de tests et résultats (attaques incluses)
-
-| Catégorie | Scénario testé | Résultat attendu | Statut |
-| :--- | :--- | :--- | :---: |
-| **Authentification** | Login inexistant ou mauvais mot de passe | Même message générique, `CONNEXION` `ECHEC` journalisé | `[OK / À compléter]` |
-| **Contrôle d'accès** | Alternant accède directement à `?action=deleteUser` | HTTP `403`, événement `ACCES_REFUSE` journalisé | `[OK / À compléter]` |
-| **CSRF** | Soumission POST avec jeton falsifié ou absent | HTTP `403`, événement `*_CSRF_INVALIDE` journalisé | `[OK / À compléter]` |
-| **Injection SQL** | `' OR 1=1 --` dans login ou filtres `auditLogs` | Requête préparée neutralise l'injection | `[OK / À compléter]` |
-| **XSS** | `<script>alert(1)</script>` dans login / commande / fichier | Échappé en HTML (`htmlspecialchars`), non exécuté | `[OK / À compléter]` |
-| **Injection commande** | `toto; id` dans `createUser` / `resetPassword` | Rejeté par regex, journalisé en `ECHEC` | `[OK / À compléter]` |
-| **Sudo `www-data`** | `sudo -u www-data sudo -n id` | Refusé par `sudo` (`I'm sorry www-data...`) | **Validé** |
-| **Comptes système** | Tentative suppression/modif `root`, `www-data`, ou `kill` PID `1` / `mariadbd` | Refusé (`UID < 1000` / service protégé), journalisé | **Validé (CLI) / `[À compléter UI]`** |
-| **Traversée F4** | Chemin `../../etc`, `/etc`, et symlink vers `/etc/passwd` | Refusés (`EACCES` hors périmètre), journalisés | **Validé (CLI) / `[À compléter UI]`** |
-| **Confinement F5** | `id`, `cat /etc/shadow`, `sudo -n id` en tant qu'utilisateur normal | Exécuté sous `UID` utilisateur, refus noyau sur `/etc/shadow` et `sudo` | **Validé (CLI) / `[À compléter UI]`** |
-| **Journalisation** | Vérification double trace MariaDB + `journalctl -t opspanel` | Traces concordantes, aucun mot de passe présent | `[OK / À compléter]` |
 
 ---
 
